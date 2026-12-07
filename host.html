@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toss Up remote</title>
+<style>
+  body { margin: 0; font-family: -apple-system, system-ui, sans-serif; background: #111; color: #eee; padding: 20px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .muted { color: #999; font-size: 14px; }
+  .row { display: flex; gap: 10px; margin: 16px 0; flex-wrap: wrap; }
+  button { flex: 1; min-width: 140px; font-size: 18px; font-weight: 700; padding: 18px; border: 0; border-radius: 14px; }
+  .gold { background: #F5C542; color: #1A1A1A; }
+  .black { background: #000; color: #fff; border: 1px solid #555; }
+  .plain { background: #333; color: #eee; }
+  pre { background: #1d1d1d; padding: 12px; border-radius: 10px; font-size: 13px; white-space: pre-wrap; word-break: break-all; }
+  #cards li { font-family: ui-monospace, monospace; margin: 4px 0; }
+</style>
+</head>
+<body>
+  <h1>Toss Up remote</h1>
+  <div class="muted" id="who">Box: –</div>
+  <div class="muted" id="link">Connecting…</div>
+
+  <div class="row">
+    <button class="gold" data-toss="jackpot">Jackpot</button>
+    <button class="black" data-toss="last_one_standing">Last One Standing</button>
+  </div>
+  <div class="row">
+    <button class="plain" id="reset">Reset to lobby</button>
+  </div>
+
+  <h2 class="muted">Box state</h2>
+  <pre id="state">–</pre>
+
+  <h2 class="muted">Cards (learned and unknown)</h2>
+  <ul id="cards"></ul>
+
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
+  <script>
+  (function () {
+    const p = new URLSearchParams(location.search);
+    const BROKERS = p.get("relay") ? [p.get("relay")]
+      : ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"];
+    const box = p.get("box") || "";
+    const key = p.get("key") || "";
+    const base = "tossup/" + box + "/";
+    document.getElementById("who").textContent = "Box: " + (box || "missing ?box= in the link");
+    const clients = [];
+    const online = {};
+    const seen = new Set();
+
+    BROKERS.forEach((url) => {
+      const c = mqtt.connect(url, { clientId: "tossup-host-" + Math.random().toString(16).slice(2, 10), reconnectPeriod: 3000 });
+      clients.push(c);
+      c.on("connect", () => c.subscribe([base + "state", base + "status", base + "debug"]));
+      c.on("message", (topic, payload) => {
+        const name = topic.slice(base.length), text = payload.toString();
+        if (name === "status") {
+          online[url] = text === "online";
+          const on = Object.keys(online).filter((u) => online[u]).map((u) => new URL(u).hostname);
+          document.getElementById("link").textContent = on.length ? "Box online via " + on.join(", ") : "Box offline";
+        } else if (name === "state") {
+          try { document.getElementById("state").textContent = JSON.stringify(JSON.parse(text), null, 2); } catch (e) {}
+        } else if (name === "debug") {
+          try {
+            const d = JSON.parse(text);
+            if (d.learned) {
+              const li = document.createElement("li");
+              li.textContent = "Learned " + d.uid + " as " + d.learned;
+              document.getElementById("cards").appendChild(li);
+              return;
+            }
+            const uid = d.unknown_card;
+            if (uid && !seen.has(uid)) {
+              seen.add(uid);
+              const li = document.createElement("li");
+              li.textContent = uid;
+              document.getElementById("cards").appendChild(li);
+            }
+          } catch (e) {}
+        }
+      });
+    });
+
+    function send(obj) {
+      if (key) obj.key = key;
+      const msg = JSON.stringify(obj);
+      clients.forEach((c) => { if (c.connected) c.publish(base + "cmd", msg); });
+    }
+    document.querySelectorAll("[data-toss]").forEach((b) =>
+      b.addEventListener("click", () => send({ toss: b.dataset.toss })));
+    document.getElementById("reset").addEventListener("click", () => send({ reset: true }));
+  })();
+  </script>
+</body>
+</html>
