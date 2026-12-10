@@ -2,33 +2,252 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#FF6FAE">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Toss Up</title>
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#D9D8D2">
+<title>SUN GOD / AGI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Special+Elite&family=Rubik+Mono+One&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #D9D8D2; --ink: #141414; --pink: #FF2E97; --gold: #F5C542; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--paper); }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: "Special Elite", "Courier New", monospace;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    overflow-x: hidden;
+  }
+  main { max-width: 430px; margin: 0 auto; padding: 26px 20px 40px; position: relative; }
+  .tape { position: absolute; top: 16px; right: -20px; width: 120px; height: 26px; background: rgba(255,255,255,0.55); transform: rotate(18deg); }
+  :focus-visible { outline: 3px dashed var(--ink); outline-offset: 4px; }
+
+  h1 { margin: 0; line-height: 1.02; font-weight: 400; }
+  h1 span { display: inline-block; }
+  .h-a { background: var(--ink); color: var(--paper); font-family: "Archivo Black", sans-serif; font-size: 38px; padding: 2px 8px; transform: rotate(-2deg); }
+  .h-b { font-size: 36px; border-bottom: 3px solid var(--ink); transform: rotate(1deg); }
+  .h-c { background: var(--pink); font-family: "Rubik Mono One", sans-serif; font-size: 44px; padding: 0 6px; margin-top: 6px; transform: rotate(-1deg); }
+  .h-d { font-family: "Archivo Black", sans-serif; font-size: 56px; transform: rotate(2deg); }
+
+  .sun { display: block; width: 100%; max-width: 340px; height: auto; margin: 14px auto 0; overflow: visible; }
+  .sun .n { font-family: "Special Elite", monospace; font-size: 15px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+  .sun .n.off { opacity: 0.3; }
+  .status { min-height: 2.6em; margin: 4px 0 14px; text-align: center; font-size: 21px; display: grid; place-items: center; }
+
+  .buttons { display: flex; justify-content: center; gap: 18px; }
+  .bt { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 15px; }
+  .bt button {
+    width: 72px; height: 72px; padding: 0; border: 0; background: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: transform 70ms;
+  }
+  .bt button:active, .bt button.pressed { transform: translateY(3px) scale(0.96); }
+  .bt button:disabled { cursor: default; opacity: 0.55; }
+  .bt svg { width: 100%; height: 100%; overflow: visible; }
+
+  .steps { list-style: none; margin: 44px 0 0; padding: 0; display: flex; flex-direction: column; gap: 30px; }
+  .steps svg { display: block; width: 250px; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+  .steps p { margin: 6px 0 0; font-size: 22px; text-align: center; }
+  .steps b { font-family: "Archivo Black", sans-serif; font-weight: 400; }
+  .hl-pink { background: var(--pink); padding: 0 3px; }
+  .hl-ink { background: var(--ink); color: var(--paper); padding: 0 3px; }
+  footer { margin-top: 90px; font-size: 12px; text-align: center; }
+
+  @media (prefers-reduced-motion: reduce) { .bt button { transition: none; } }
+</style>
 </head>
-<body class="screen-offline">
-  <header id="bar">
-    <span id="bar-name">Toss Up</span>
-    <span id="bar-mode"></span>
-    <span id="bar-count"></span>
-  </header>
+<body>
+<main>
+  <div class="tape" aria-hidden="true"></div>
 
-  <main id="stage">
-    <div id="mark" aria-hidden="true">✕</div>
-    <div id="headline">Waiting for the box…</div>
-    <div id="sub"></div>
-  </main>
+  <h1>
+    <span class="h-a">YOU HAVE</span>
+    <span class="h-b">awakened</span>
+    <span class="h-c">THE SUN</span>
+    <span class="h-d">GOD.</span>
+  </h1>
 
-  <section id="join" hidden>
-    <input id="name" type="text" autocomplete="given-name" maxlength="20" hidden>
-    <button id="join-btn" type="button">Tap to join</button>
-  </section>
+  <svg class="sun" id="sun" viewBox="-170 -170 340 340" role="img" aria-label="The sun god, with twelve eyes around it">
+    <defs>
+      <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+    </defs>
+    <g id="rays" filter="url(#rough)" stroke="#141414" stroke-width="9" stroke-linecap="round" fill="none"></g>
+    <g filter="url(#rough)" stroke="#141414" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <circle r="70" fill="#FF2E97"/>
+      <path d="M-42 -26 L-12 -16" stroke-width="8"/><path d="M42 -26 L12 -16" stroke-width="8"/>
+      <circle cx="-26" cy="-2" r="7" fill="#141414" stroke="none"/><circle cx="26" cy="-2" r="7" fill="#141414" stroke="none"/>
+      <path d="M-24 34 L24 32" stroke-width="8"/>
+    </g>
+    <g id="eyes" filter="url(#rough)" stroke="#141414" stroke-width="6"></g>
+    <g id="nums"></g>
+  </svg>
 
-  <footer id="hint"></footer>
+  <div class="status" id="status" aria-live="polite">6 mortals.</div>
 
-  <script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
-  <script src="app.js"></script>
+  <div class="buttons">
+    <div class="bt">
+      <button id="b-plus" aria-label="Add a mortal"><svg viewBox="-40 -40 80 80" aria-hidden="true"><g filter="url(#rough)" stroke="#141414" stroke-width="5" stroke-linecap="round"><circle r="32" fill="#F5C542"/><path d="M-12 0 L12 0 M0 -12 L0 12" stroke-width="6"/></g></svg></button>
+      <span>+1</span>
+    </div>
+    <div class="bt">
+      <button id="b-chosen" aria-label="Chosen one"><svg viewBox="-40 -40 80 80" aria-hidden="true"><g filter="url(#rough)" stroke="#141414" stroke-width="5"><circle r="32" fill="#FF2E97"/></g></svg></button>
+      <span>chosen one</span>
+    </div>
+    <div class="bt">
+      <button id="b-plague" aria-label="Plague"><svg viewBox="-40 -40 80 80" aria-hidden="true"><g filter="url(#rough)" stroke="#141414" stroke-width="5"><circle r="32" fill="#141414"/></g></svg></button>
+      <span>plague</span>
+    </div>
+  </div>
+
+  <ol class="steps">
+    <li>
+      <svg viewBox="-12 -12 184 134" aria-hidden="true"><g filter="url(#rough)" stroke="#141414" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="30" y="50" width="100" height="48" rx="8"/><path d="M30 50 L46 22 L146 22 L130 50"/><rect x="66" y="64" width="28" height="18" rx="5" fill="#141414"/><path d="M80 14 L80 2 M104 18 L112 8 M56 18 L48 8"/></g></svg>
+      <p><b>1.</b>&nbsp;Illuminate</p>
+    </li>
+    <li>
+      <svg viewBox="-12 -12 184 134" aria-hidden="true"><g filter="url(#rough)" stroke="#141414" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="30" cy="30" r="12" fill="#141414"/><path d="M30 46 L30 74 M30 74 L18 100 M30 74 L42 100 M14 56 L46 56"/><circle cx="72" cy="30" r="12" fill="#141414"/><path d="M72 46 L72 74 M72 74 L60 100 M72 74 L84 100 M56 56 L88 56"/><circle cx="126" cy="62" r="26" fill="#FF2E97"/><path d="M116 62 L136 62 M126 52 L126 72"/></g></svg>
+      <p><b>2.</b> Count mortals</p>
+    </li>
+    <li>
+      <svg viewBox="-12 -12 184 134" aria-hidden="true"><g filter="url(#rough)" stroke="#141414" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="40" cy="30" r="12" fill="#141414"/><path d="M40 46 L40 74 M40 74 L28 100 M40 74 L52 100 M40 56 L78 40"/><rect x="88" y="16" width="52" height="44" rx="8"/><path d="M104 28 L124 28 L110 50"/></g></svg>
+      <p><b>3.</b> Claim numbers</p>
+    </li>
+    <li>
+      <svg viewBox="-12 -12 184 134" aria-hidden="true"><g filter="url(#rough)" stroke="#141414" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="80" cy="20" r="9" fill="#F5C542"/><circle cx="112" cy="30" r="7"/><circle cx="124" cy="62" r="7"/><circle cx="112" cy="94" r="7"/><circle cx="80" cy="104" r="7"/><circle cx="48" cy="94" r="7"/><circle cx="36" cy="62" r="7"/><circle cx="48" cy="30" r="7"/><path d="M80 6 L80 1 M94 10 L99 5 M66 10 L61 5" stroke-width="5"/></g></svg>
+      <p><b>4.</b> <span class="hl-pink">CHOSEN ONE</span></p>
+    </li>
+    <li>
+      <svg viewBox="-12 -12 184 134" aria-hidden="true"><g filter="url(#rough)" stroke="#141414" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="24" cy="70" r="10"/><path d="M14 60 L34 80 M34 60 L14 80"/><circle cx="62" cy="70" r="10"/><path d="M52 60 L72 80 M72 60 L52 80"/><circle cx="100" cy="70" r="10"/><path d="M90 60 L110 80 M110 60 L90 80"/><circle cx="138" cy="70" r="11" fill="#F5C542"/><path d="M138 48 L138 40 M154 56 L160 50 M122 56 L116 50"/><path d="M98 12 L88 34 L102 32 L92 52"/></g></svg>
+      <p><b>5. </b><span class="hl-ink">PLAGUE</span></p>
+    </li>
+    <li>
+      <svg viewBox="-12 -12 184 134" aria-hidden="true"><g filter="url(#rough)" stroke="#141414" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="14" y="34" width="24" height="58" rx="6" fill="#141414"/><rect x="48" y="34" width="24" height="58" rx="6" fill="#141414"/><rect x="82" y="34" width="24" height="58" rx="6" fill="#141414"/><rect x="116" y="34" width="24" height="58" rx="6" stroke-dasharray="8 9"/><path d="M110 18 L148 56 M148 18 L110 56" stroke="#FF2E97" stroke-width="9"/></g></svg>
+      <p><b>6.</b>&nbsp;Appease</p>
+    </li>
+  </ol>
+
+  <footer>porto. dec 2026.</footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var N = 12, NS = "http://www.w3.org/2000/svg";
+  var C = { off: "none", pink: "#FF2E97", gold: "#F5C542", white: "#FFFFFF", dim: "#B7B5AD" };
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var raysG = document.getElementById("rays"), eyesG = document.getElementById("eyes"), numsG = document.getElementById("nums");
+  var statusEl = document.getElementById("status");
+  var btn = { plus: document.getElementById("b-plus"), chosen: document.getElementById("b-chosen"), plague: document.getElementById("b-plague") };
+
+  // twelve rays, each ending in an eye; eye 1 at the top, going clockwise
+  var eyes = [], nums = [];
+  for (var i = 0; i < N; i++) {
+    var a = (i / N) * Math.PI * 2 - Math.PI / 2, cs = Math.cos(a), sn = Math.sin(a);
+    var ray = document.createElementNS(NS, "path");
+    ray.setAttribute("d", "M" + (cs * 84).toFixed(1) + " " + (sn * 84).toFixed(1) + " L" + (cs * 118).toFixed(1) + " " + (sn * 118).toFixed(1));
+    raysG.appendChild(ray);
+    var eye = document.createElementNS(NS, "circle");
+    eye.setAttribute("cx", (cs * 134).toFixed(1)); eye.setAttribute("cy", (sn * 134).toFixed(1)); eye.setAttribute("r", 11);
+    eyesG.appendChild(eye); eyes.push(eye);
+    var t = document.createElementNS(NS, "text");
+    t.setAttribute("class", "n"); t.setAttribute("x", (cs * 163).toFixed(1)); t.setAttribute("y", (sn * 162).toFixed(1));
+    t.textContent = i + 1; numsG.appendChild(t); nums.push(t);
+  }
+
+  var players = 6, alive = [], mode = null, winner = null, busy = false;
+  function range(n) { var r = []; for (var k = 0; k < n; k++) r.push(k); return r; }
+  function reset() { alive = range(players); mode = null; winner = null; }
+  reset();
+
+  function paint(cols) {
+    for (var k = 0; k < N; k++) {
+      eyes[k].setAttribute("fill", cols[k] || C.off);
+      nums[k].classList.toggle("off", k >= players);
+    }
+  }
+  function blank() { var c = []; for (var k = 0; k < N; k++) c.push(C.off); return c; }
+  function rest() {
+    var c = blank(), k;
+    if (mode === "plague") alive.forEach(function (j) { c[j] = C.pink; });
+    else if (mode === "chosen") { for (k = 0; k < players; k++) c[k] = C.dim; c[winner] = C.gold; }
+    else if (mode === "over") c[winner] = C.gold;
+    else for (k = 0; k < players; k++) c[k] = C.pink;
+    paint(c);
+  }
+  function say(t) { statusEl.textContent = t; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, reduce ? 0 : ms); }); }
+  function setBusy(b) { busy = b; Object.keys(btn).forEach(function (k) { btn[k].disabled = b; }); }
+
+  var audio = null;
+  function click(f, d, v) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.type = "square"; o.frequency.value = f || 1700;
+      g.gain.setValueAtTime(v || 0.07, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + (d || 0.025));
+      o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + (d || 0.025) + 0.01);
+    } catch (e) {}
+  }
+  function fanfare() { [523, 659, 784, 1047].forEach(function (f, k) { setTimeout(function () { click(f, 0.18, 0.05); }, k * 110); }); }
+
+  async function spin(cands, target) {
+    if (reduce) return;
+    var n = cands.length, start = Math.floor(Math.random() * n), goal = cands.indexOf(target);
+    var steps = (n > 3 ? 2 : 4) * n + ((goal - start + n) % n); if (steps < 8) steps += n;
+    var raw = [], sum = 0, k;
+    for (k = 0; k <= steps; k++) { raw.push(35 + 245 * Math.pow(k / steps, 2.2)); sum += raw[k]; }
+    var scale = 2400 / sum;
+    for (k = 0; k <= steps; k++) {
+      var c = blank(); cands.forEach(function (j) { c[j] = C.dim; });
+      c[cands[(start + k) % n]] = C.gold; paint(c); click();
+      await sleep(raw[k] * scale);
+    }
+  }
+  async function flash(idx, color, times, base) {
+    for (var k = 0; k < times; k++) { var c = base.slice(); c[idx] = k % 2 === 0 ? color : C.off; paint(c); await sleep(150); }
+  }
+
+  async function chosen() {
+    setBusy(true);
+    var spots = range(players), w = spots[Math.floor(Math.random() * players)];
+    say("…");
+    await spin(spots, w);
+    mode = "chosen"; winner = w; fanfare();
+    var base = blank(); spots.forEach(function (j) { base[j] = C.dim; });
+    await flash(w, C.gold, 6, base);
+    rest(); say(w + 1 + " is chosen."); setBusy(false);
+  }
+  async function plague() {
+    setBusy(true);
+    if (mode !== "plague" || alive.length < 2) {
+      reset(); mode = "plague"; rest(); say("A new age."); click(900, 0.05); await sleep(600);
+    }
+    var v = alive[Math.floor(Math.random() * alive.length)];
+    say("…");
+    await spin(alive, v);
+    var base = blank(); alive.forEach(function (j) { if (j !== v) base[j] = C.pink; });
+    click(300, 0.25, 0.07);
+    await flash(v, C.white, 6, base);
+    alive = alive.filter(function (j) { return j !== v; });
+    if (alive.length === 1) { winner = alive[0]; mode = "over"; rest(); fanfare(); say(winner + 1 + " survives."); }
+    else { rest(); say(v + 1 + " is gone. " + alive.length + " remain."); }
+    setBusy(false);
+  }
+  async function plus() {
+    setBusy(true);
+    players = players < N ? players + 1 : 2; reset();
+    var c = blank();
+    for (var k = 0; k < players; k++) { c[k] = C.white; paint(c); click(1400, 0.02); await sleep(70); }
+    await sleep(350); rest(); say(players + " mortals."); setBusy(false);
+  }
+
+  function press(b, fn) { if (busy) return; b.classList.add("pressed"); setTimeout(function () { b.classList.remove("pressed"); }, 140); fn(); }
+  btn.plus.addEventListener("click", function () { press(btn.plus, plus); });
+  btn.chosen.addEventListener("click", function () { press(btn.chosen, chosen); });
+  btn.plague.addEventListener("click", function () { press(btn.plague, plague); });
+
+  rest();
+})();
+</script>
 </body>
 </html>
